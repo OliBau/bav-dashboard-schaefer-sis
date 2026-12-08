@@ -125,6 +125,10 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); line
    SEKTION 2: SO FUNKTIONIERT'S
    ============================================ */
 .info-section { padding: 2.5rem 0; }
+.spot-video { max-width: 960px; margin: 0 auto; }
+.spot-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius, 0); box-shadow: 0 14px 40px rgba(18,28,48,.18); }
+.spot-video-note { font-size: .85rem; color: var(--text-muted, #4B4F58); margin-top: .75rem; line-height: 1.6; text-align: center; }
+@media print { .spot-video, body.print-full .info-section#info { display: none !important; } }
 .info-section-title {
     font-family: var(--font-title);
     font-size: clamp(1.3rem, 3vw, 1.8rem);
@@ -1679,60 +1683,15 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); line
 <div class="container">
     <div class="section-header">
         <div class="section-num">1</div>
-        <div class="section-label">Auf einen Blick</div>
+        <div class="section-label">Kurz erklärt</div>
         <h2 class="info-section-title">So funktioniert’s</h2>
     </div>
-    <div class="info-card-grid">
-
-        
-        <div class="info-card">
-            <div class="card-icon-box blue">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
-            </div>
-            <h3>Arbeitgeber-Zuschuss</h3>
-            <p>Zusätzlich zu deinem eigenen Beitrag zahlt dein Arbeitgeber 40 € fest im Monat plus 15 % auf deine Entgeltumwandlung. Mit dem Stufenplan wählst du einfach eine von vier Stufen oder deinen eigenen Betrag.</p>
-            
-        </div>
-
-        
-        <div class="info-card">
-            <div class="card-icon-box green">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            </div>
-            <h3>Staatliche Förderung</h3>
-            <p>Du lässt einen Teil deines Bruttogehalts direkt in deine Altersvorsorge fließen – das nennt sich Entgeltumwandlung. Weil dieser Beitrag vom Brutto abgeht, ist er bis zu 8.496&nbsp;€ im Jahr steuerfrei und bis zu 4.248&nbsp;€ sozialversicherungsfrei. Daraus entsteht die staatliche Förderung:</p>
-            <div class="chain">
-                <span class="chain-chip">Entgeltumwandlung</span>
-                <span class="chain-arrow">→</span>
-                <span class="chain-chip">Steuer- & SV-frei</span>
-                <span class="chain-arrow">→</span>
-                <span class="chain-chip">Staatliche Förderung</span>
-            </div>
-        </div>
-
-        
-        <div class="info-card">
-            <div class="card-icon-box teal">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            </div>
-            <h3>Was ist eine Direktversicherung?</h3>
-            <p>Arbeitgeber-Zuschuss, dein eigener Beitrag und die staatliche Förderung fließen zusammen in deine Altersvorsorge. Der Weg dorthin heißt <strong>Direktversicherung</strong>: Dein Arbeitgeber schließt einen Vertrag auf deinen Namen ab und zahlt den Gesamtbeitrag jeden Monat direkt ein.</p>
-        </div>
-
-        
-        <div class="info-card">
-            <div class="card-icon-box navy">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6v6l4 2"/></svg>
-            </div>
-            <h3>Kapitalauszahlung oder lebenslange Rente</h3>
-            <p>Ab dem 62. Lebensjahr kannst du über dein angespartes Kapital verfügen. Du hast dabei drei Möglichkeiten:</p>
-            <div class="option-list">
-                <div class="option-item"><span class="option-dot"></span><span><strong>Einmalauszahlung</strong> <span class="option-sub">– die Option, die die meisten wählen</span></span></div>
-                <div class="option-item"><span class="option-dot"></span><span><strong>Lebenslange Rente</strong> <span class="option-sub">– monatlich, so lange du lebst</span></span></div>
-                <div class="option-item"><span class="option-dot"></span><span><strong>Kombination</strong> <span class="option-sub">– Teil als Einmalauszahlung, Rest als Rente</span></span></div>
-            </div>
-        </div>
-
+    <div class="spot-video">
+        <video controls playsinline preload="metadata" poster="video/s-group-rente-poster.jpg" aria-label="Die S-Group Rente in 60 Sekunden erklärt">
+            <source src="video/s-group-rente.mp4" type="video/mp4">
+            Dein Browser kann das Video nicht abspielen. <a href="video/s-group-rente.mp4">Video herunterladen</a>
+        </video>
+        <p class="spot-video-note">Die S-Group Rente in 60 Sekunden: aus dem Brutto, weniger Abzüge, Zuschuss vom Arbeitgeber. Darunter rechnest du dein persönliches Ergebnis aus.</p>
     </div>
 </div>
 </section>
