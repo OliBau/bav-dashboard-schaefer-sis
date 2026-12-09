@@ -1447,6 +1447,7 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); line
 .azubi-hint { font-size: .74rem; color: var(--text-muted); margin-top: .4rem; line-height: 1.45; }
 .azubi-badge { display: inline-block; margin-left: .4rem; padding: .05rem .5rem; border-radius: 100px; background: var(--accent); color: #fff; font-size: .68rem; font-weight: 700; letter-spacing: .03em; vertical-align: middle; }
 .azubi-badge[hidden], .azubi-box[hidden] { display: none !important; }
+.sp-azubi .sp-card-name { white-space: normal; text-align: center; line-height: 1.25; }
 .zusatz-note { margin-top: .75rem; padding: .65rem .8rem; background: var(--bg); border-radius: var(--radius); border: 1px dashed var(--primary-medium); font-size: .82rem; color: var(--text); line-height: 1.5; }
 .zusatz-note strong { color: var(--primary); }
 .ag-banner-zusatz { margin-top: .5rem; padding-top: .45rem; border-top: 1px dashed rgba(0,0,0,.15); font-size: .8rem; color: var(--text-muted); line-height: 1.45; }
@@ -1608,6 +1609,10 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); line
 .bs-erhoehung-input-wrap #bsInpNeuerGesamt { width: 140px !important; padding-right: 3.9rem !important; }
 @media (max-width: 600px) {
     .sp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sp-grid.sp-azubi { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+    .sp-grid.sp-azubi .sp-card:not(.sp-card-ind) { padding-left: .3rem; padding-right: .3rem; }
+    .sp-grid.sp-azubi .sp-card-name { font-size: .64rem; letter-spacing: .04em; padding: .12rem .5rem; min-height: 2.75em; display: flex; align-items: center; justify-content: center; }
+    .sp-grid.sp-azubi .sp-card-gesamt { font-size: 1.05rem; }
     .sp-card-ind { flex-wrap: wrap; }
     .sp-card-ind-text { flex-basis: 100%; order: 3; }
     .sp-bs-btn { flex: 1 1 calc(50% - .5rem); min-width: 0; }
@@ -2789,7 +2794,8 @@ agTeile: [],
 agFestAzubi: null,
 agFest: 40.0,
 agProz: 0.15,
-stufenplan:{"bezug":"gesamtbeitrag","stufen":[{"name":"Basis","betrag":86},{"name":"Plus","betrag":155},{"name":"Top","betrag":224},{"name":"Max","betrag":354}],"empfehlung":null,"eintrittsjahr":2027}
+stufenplan:{"bezug":"gesamtbeitrag","stufen":[{"name":"Basis","betrag":86},{"name":"Plus","betrag":155},{"name":"Top","betrag":224},{"name":"Max","betrag":354}],"empfehlung":null,"eintrittsjahr":2027},
+stufenplanAzubi:{"bezug":"gesamtbeitrag","stufen":[{"name":"Azubi Basis","betrag":63},{"name":"Azubi Plus","betrag":74.5},{"name":"Azubi Top","betrag":97.5}],"empfehlung":null,"eintrittsjahr":2027}
 };
 const P ={
 jahr: 2026,
@@ -2836,12 +2842,13 @@ const SK ={
 };
 var AZUBI_STATUS ={aktiv: false};
 function isAzubi(){return CONFIG.agFestAzubi !== null && AZUBI_STATUS.aktiv;}
+function aktStufenplan(){return (AZUBI_STATUS.aktiv && CONFIG.stufenplanAzubi) ? CONFIG.stufenplanAzubi : CONFIG.stufenplan;}
 function aktAgFest(){return isAzubi() ? CONFIG.agFestAzubi : CONFIG.agFest;}
 function getAGModell(){
 return{
 festbetrag: aktAgFest(),
 prozent: CONFIG.agProz,
-azubi: isAzubi()
+azubi: AZUBI_STATUS.aktiv
 };
 }
 function r2(x){return Math.round(x * 100) / 100;}
@@ -2983,6 +2990,7 @@ return (lo + hi) / 2;
 }
 function fmt(n){return n.toLocaleString('de-DE',{minimumFractionDigits: 2,maximumFractionDigits: 2}) + ' \u20AC';}
 function fmtInt(n){return Math.round(n).toLocaleString('de-DE') + ' \u20AC';}
+function fmtBetrag(n){return Math.abs(n - Math.round(n)) < 0.005 ? fmtInt(n) : fmt(n);}
 function getAGLabel(){
 return CONFIG.zuschussLabel;
 }
@@ -3042,8 +3050,8 @@ var SP ={sel: null,bsManuell: false,bsIndOffen: false};
 if (CONFIG.stufenplan.empfehlung !== null && CONFIG.stufenplan.empfehlung !== undefined){
 CONFIG.stufenplan.stufen.forEach(function(st,i){if (st.name === CONFIG.stufenplan.empfehlung) SP.sel = i;});
 }
-function spStufen(inp){
-var sp = CONFIG.stufenplan;
+function spStufen(inp,plan){
+var sp = plan || CONFIG.stufenplan;
 return sp.stufen.map(function(st,i){
 var gesamt = st.betrag;
 if (sp.bezug === 'netto'){
@@ -3054,13 +3062,22 @@ return{i: i,name: st.name,gesamt: gesamt,res: res};
 });
 }
 function spRenderKarten(stufen,resInd){
+var grid = document.getElementById('spGrid');
+grid.style.setProperty('--sp-n',stufen.length);
+grid.classList.toggle('sp-azubi',AZUBI_STATUS.aktiv && !!CONFIG.stufenplanAzubi);
+grid.querySelectorAll('[data-sp]').forEach(function(c){
+var v = c.getAttribute('data-sp');if (v === 'ind') return;
+var st = stufen[+v];
+c.style.display = st ? '' : 'none';
+if (st) c.querySelector('.sp-card-name').textContent = st.name;
+});
 stufen.forEach(function(st){
 var card = document.querySelector('#spGrid [data-sp="' + st.i + '"]');
 if (!card) return;
 card.classList.toggle('active',SP.sel === st.i);
 card.setAttribute('aria-pressed',SP.sel === st.i ? 'true' : 'false');
 card.querySelector('[data-sp-netto]').textContent = 'ca. ' + fmtInt(st.res.nettoAufwand);
-card.querySelector('[data-sp-gesamt]').textContent = fmtInt(st.gesamt);
+card.querySelector('[data-sp-gesamt]').textContent = fmtBetrag(st.gesamt);
 });
 var ind = document.querySelector('#spGrid [data-sp="ind"]');
 if (ind){
@@ -3078,8 +3095,8 @@ if (box) box.hidden = SP.sel !== 'ind';
 function spAuswahlText(){
 if (SP.sel === null) return 'keine';
 if (SP.sel === 'ind') return 'Individuell (' + Math.round(+document.getElementById('inpNetto').value || 0) + ' € netto gewünscht)';
-var st = CONFIG.stufenplan.stufen[SP.sel];
-return st.name + ' (' + Math.round(window._lastGesamtbeitrag || 0).toLocaleString('de-DE') + ' € Gesamtbeitrag)';
+var st = aktStufenplan().stufen[SP.sel];
+return st.name + ' (' + fmtBetrag(window._lastGesamtbeitrag || 0) + ' Gesamtbeitrag)';
 }
 function spMaxGesamt(){return Math.floor(P.bbg_bav / 12 * 0.08 * 100) / 100;}
 function spNettoMax(n){
@@ -3203,7 +3220,7 @@ updateBanner();
 updateAGLabels();
 const ag = getAGModell();
 const inpSP ={brutto: brutto,stkl: stkl,kist: kist,kifb: kifb,bundesland: bundesland};
-const stufenSP = spStufen(inpSP);
+const stufenSP = spStufen(inpSP,aktStufenplan());
 const maxSP = spMaxGesamt();
 const nettoMaxSP = Math.ceil(berechneVorwaerts(brutto,stkl,kist,kifb,bundesland,maxSP,ag).nettoAufwand);
 spNettoMax(nettoMaxSP);
@@ -3229,15 +3246,15 @@ window._lastVorteil = 0;window._lastGesamtbeitrag = 0;window._lastNettoAufwand =
 return;
 }
 const res = SP.sel === 'ind' ? resInd : stufenSP[SP.sel].res;
-const titelSP = SP.sel === 'ind' ? 'Individuell' : 'Stufe ' + CONFIG.stufenplan.stufen[SP.sel].name;
+const titelSP = SP.sel === 'ind' ? 'Individuell' : 'Stufe ' + aktStufenplan().stufen[SP.sel].name;
 document.getElementById('spDetailTitel').textContent = 'Deine Auswahl: ' + titelSP;
 document.getElementById('spHeroHeading').textContent = titelSP;
 const nettoGerundet = Math.round(res.nettoAufwand);
 document.getElementById('heroNetto').textContent = 'ca. ' + nettoGerundet.toLocaleString('de-DE');
-document.getElementById('heroGesamt').textContent = fmtInt(res.gesamtbeitrag);
+document.getElementById('heroGesamt').textContent = fmtBetrag(res.gesamtbeitrag);
 const faktorEl = document.getElementById('heroFaktor');
 if (nettoGerundet > 0 && res.gesamtbeitrag > nettoGerundet){
-faktorEl.textContent = 'Aus ca. ' + nettoGerundet.toLocaleString('de-DE') + ' \u20AC netto werden ' + fmtInt(res.gesamtbeitrag) + ' Gesamtbeitrag';
+faktorEl.textContent = 'Aus ca. ' + nettoGerundet.toLocaleString('de-DE') + ' \u20AC netto werden ' + fmtBetrag(res.gesamtbeitrag) + ' Gesamtbeitrag';
 faktorEl.style.display = 'inline-block';
 }else{faktorEl.style.display = 'none';}
 zsRender(document.getElementById('zsNeu'),res);
@@ -3296,14 +3313,20 @@ el.addEventListener('input',function(){updateUI();});
 el.addEventListener('change',function(){updateUI();});
 });
 (function initAzubi(){
-if (CONFIG.agFestAzubi === null) return;
-document.querySelectorAll('[data-azubi-block]').forEach(function(el){el.hidden = false;});
+if (CONFIG.agFestAzubi === null && !CONFIG.stufenplanAzubi) return;
+var nurStufen = CONFIG.agFestAzubi === null;
+document.querySelectorAll(nurStufen ? '#panelNeu [data-azubi-block]' : '[data-azubi-block]').forEach(function(el){
+el.hidden = false;
+var h = el.querySelector('.azubi-hint');
+if (h && nurStufen) h.innerHTML = 'Zeigt dir drei Azubi-Varianten mit kleineren Beiträgen. Trag unten deine Ausbildungsvergütung (brutto) ein. Der Zuschuss deines Arbeitgebers bleibt gleich: ' + CONFIG.agFest.toLocaleString('de-DE') + ' € fest plus ' + Math.round(CONFIG.agProz * 100) + ' %.';
+});
 var toggles = document.querySelectorAll('[data-azubi-toggle]');
 toggles.forEach(function(t){
 t.addEventListener('change',function(){
 AZUBI_STATUS.aktiv = this.checked;
 toggles.forEach(function(o){o.checked = AZUBI_STATUS.aktiv;});
-document.querySelectorAll('[data-azubi-badge]').forEach(function(b){b.hidden = !AZUBI_STATUS.aktiv;});
+if (typeof SP.sel === 'number' && SP.sel >= aktStufenplan().stufen.length) SP.sel = null;
+if (!nurStufen) document.querySelectorAll('[data-azubi-badge]').forEach(function(b){b.hidden = !AZUBI_STATUS.aktiv;});
 document.querySelectorAll('[data-azubi-show]').forEach(function(b){b.hidden = !AZUBI_STATUS.aktiv;});
 document.querySelectorAll('[data-azubi-hide]').forEach(function(b){b.hidden = AZUBI_STATUS.aktiv;});
 updateUI();
